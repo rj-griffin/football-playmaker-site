@@ -6,12 +6,7 @@ from dataclasses import dataclass
 # ==================================================
 
 set_website_title("Football Playbook Organizer")
-set_site_information( 
-    author="RJ Griffin", 
-    description="Create and organize American football plays", 
-    sources="https://chatgpt.com/share/6af6374b-af88-83ea-8dae-f33609df2c52", 
-    planning=["C:/Users/rgrif/Downloads/R.J Griffin - CS1 Final Project 1_ Design.pdf", "C:/Users/rgrif/Downloads/RJ Griffin - CS1 Final Project 0_ Pick a Problem.pdf"], 
-    links=["https://github.com/rj-griffin/football-playmaker-site"] )
+set_site_information( author="RJ Griffin", description="Create and organize American football plays", sources="Thanks to the Drafter docs and my LLM", planning=["C:/Users/rgrif/Downloads/R.J Griffin - CS1 Final Project 1_ Design.pdf", "C:/Users/rgrif/Downloads/RJ Griffin - CS1 Final Project 0_ Pick a Problem.pdf"], links=["https://github.com/rj-griffin/football-playmaker-site"] )
 
 add_website_css("""
     #drafter-body-- {
@@ -353,7 +348,8 @@ def navigation_buttons() -> Div:
 
     Returns:
         Div: A navigation section containing buttons for Home,
-        My Playbook, Favorites, Create Play, and Formations.
+        My Playbook, Favorites, Create Play, Formations,
+        and Beginner Guide.
     """
     return Div(
         Button("Home", "index"),
@@ -361,6 +357,7 @@ def navigation_buttons() -> Div:
         Button("Favorites", "favorites"),
         Button("Create Play", "create_play"),
         Button("Formations", "formations"),
+        Button("Beginner Guide", "beginner_guide"),
         classes="navigation"
     )
 
@@ -452,9 +449,7 @@ def index(state: State) -> Page:
 
     content.append(navigation_buttons())
 
-    content.append(
-        Header("Playbook Dashboard", level=2)
-    )
+    content.append(Header("Playbook Dashboard", level=2))
 
     content.append(
         Div(
@@ -495,6 +490,7 @@ def index(state: State) -> Page:
             Button("View Favorites", "favorites"),
             Button("Create a New Play", "create_play"),
             Button("Explore Formations", "formations"),
+            Button("Beginner Guide", "beginner_guide"),
             classes="navigation"
         )
     )
@@ -525,21 +521,12 @@ def playbook(state: State) -> Page:
 
     content.append(navigation_buttons())
 
-    content.append(
-        Header("Search and Filter", level=2)
-    )
+    content.append(Header("Search and Filter", level=2))
 
-    content.append(
-        Text("Search by play name:", classes="field-label")
-    )
+    content.append(Text("Search by play name:", classes="field-label"))
+    content.append(TextBox("search_text", state.search_text))
 
-    content.append(
-        TextBox("search_text", state.search_text)
-    )
-
-    content.append(
-        Text("Filter by play type:", classes="field-label")
-    )
+    content.append(Text("Filter by play type:", classes="field-label"))
 
     content.append(
         SelectBox(
@@ -555,9 +542,7 @@ def playbook(state: State) -> Page:
         Div(state.status_message, classes="notice")
     )
 
-    content.append(
-        Header("Saved Plays", level=2)
-    )
+    content.append(Header("Saved Plays", level=2))
 
     found_play = False
 
@@ -592,13 +577,29 @@ def playbook(state: State) -> Page:
             content.append(play_card)
 
     if not found_play:
-        content.append(
-            Div(
-                "No matching plays were found. "
-                "Try changing your search or filters.",
-                classes="info-card"
+        if len(state.plays) == 0:
+            content.append(
+                Div(
+                    Header("Your Playbook Is Empty!", level=3),
+                    Text(
+                        "You have not created any plays yet. "
+                        "Start by creating your first football play. "
+                        "If you are new to football, visit the "
+                        "Beginner Guide to learn the basics."
+                    ),
+                    Button("Create Your First Play", "create_play"),
+                    Button("Read the Beginner Guide", "beginner_guide"),
+                    classes="info-card"
+                )
             )
-        )
+        else:
+            content.append(
+                Div(
+                    "No matching plays were found. "
+                    "Try changing your search or filters.",
+                    classes="info-card"
+                )
+            )
 
     return Page(state, content)
 
@@ -654,39 +655,19 @@ def create_play(state: State) -> Page:
 
     content.append(navigation_buttons())
 
-    content.append(
-        Header("Play Information", level=2)
-    )
+    content.append(Header("Play Information", level=2))
 
-    content.append(
-        Text("PLAY NAME", classes="field-label")
-    )
-
+    content.append(Text("PLAY NAME", classes="field-label"))
     content.append(TextBox("name"))
 
-    content.append(
-        Text("PLAY TYPE", classes="field-label")
-    )
+    content.append(Text("PLAY TYPE", classes="field-label"))
+    content.append(SelectBox("play_type", PLAY_TYPES, "Run"))
 
-    content.append(
-        SelectBox("play_type", PLAY_TYPES, "Run")
-    )
+    content.append(Text("FORMATION", classes="field-label"))
+    content.append(SelectBox("formation", FORMATIONS, "Shotgun"))
 
-    content.append(
-        Text("FORMATION", classes="field-label")
-    )
-
-    content.append(
-        SelectBox("formation", FORMATIONS, "Shotgun")
-    )
-
-    content.append(
-        Text("PLAY DESCRIPTION", classes="field-label")
-    )
-
-    content.append(
-        TextArea("description", "", rows=5)
-    )
+    content.append(Text("PLAY DESCRIPTION", classes="field-label"))
+    content.append(TextArea("description", "", rows=5))
 
     content.append(
         Text(
@@ -812,9 +793,7 @@ def play_details(
         )
     )
 
-    content.append(
-        Header("Play Description", level=2)
-    )
+    content.append(Header("Play Description", level=2))
 
     content.append(
         Div(
@@ -961,9 +940,7 @@ def favorites(state: State) -> Page:
 
     content.append(navigation_buttons())
 
-    content.append(
-        Header("Favorite Plays", level=2)
-    )
+    content.append(Header("Favorite Plays", level=2))
 
     found_favorite = False
 
@@ -1032,32 +1009,20 @@ def edit_play(state: State, play_index: int) -> Page:
 
     content.append(navigation_buttons())
 
-    content.append(
-        Text("PLAY NAME", classes="field-label")
-    )
-
+    content.append(Text("PLAY NAME", classes="field-label"))
     content.append(TextBox("name", play.name))
 
-    content.append(
-        Text("PLAY TYPE", classes="field-label")
-    )
-
+    content.append(Text("PLAY TYPE", classes="field-label"))
     content.append(
         SelectBox("play_type", PLAY_TYPES, play.play_type)
     )
 
-    content.append(
-        Text("FORMATION", classes="field-label")
-    )
-
+    content.append(Text("FORMATION", classes="field-label"))
     content.append(
         SelectBox("formation", FORMATIONS, play.formation)
     )
 
-    content.append(
-        Text("PLAY DESCRIPTION", classes="field-label")
-    )
-
+    content.append(Text("PLAY DESCRIPTION", classes="field-label"))
     content.append(
         TextArea("description", play.description, rows=5)
     )
@@ -1164,9 +1129,7 @@ def formations(state: State) -> Page:
 
     content.append(navigation_buttons())
 
-    content.append(
-        Header("Available Formations", level=2)
-    )
+    content.append(Header("Available Formations", level=2))
 
     for formation_name in FORMATIONS:
 
@@ -1229,17 +1192,13 @@ def formation_details(
 
     content.append(navigation_buttons())
 
-    content.append(
-        Header("Typical Personnel", level=2)
-    )
+    content.append(Header("Typical Personnel", level=2))
 
     content.append(
         Div(info["personnel"], classes="info-card")
     )
 
-    content.append(
-        Header("Player Positioning", level=2)
-    )
+    content.append(Header("Player Positioning", level=2))
 
     content.append(
         Div(info["positioning"], classes="info-card")
@@ -1283,6 +1242,158 @@ def formation_details(
 
 
 # ==================================================
+# PAGE 9: BEGINNER GUIDE
+# ==================================================
+
+@route
+def beginner_guide(state: State) -> Page:
+    """Explain basic football concepts and how to use the website.
+
+    Parameters:
+        state (State): The current website state.
+
+    Returns:
+        Page: A beginner-friendly tutorial explaining football
+        play types, offensive formations, and how to use the playbook.
+    """
+    content = page_heading(
+        "BEGINNER GUIDE",
+        "New to football? Start here to learn the basics!"
+    )
+
+    content.append(navigation_buttons())
+
+    content.append(Header("Welcome to Football!", level=2))
+
+    content.append(
+        Div(
+            "Football is a sport where one team tries to move "
+            "the ball down the field to score. The offense is "
+            "the team that has the ball and tries to advance it. "
+            "A play is a plan that tells offensive players what "
+            "to do during one attempt.",
+            classes="info-card"
+        )
+    )
+
+    content.append(Header("1. Types of Plays", level=2))
+
+    content.append(
+        Div(
+            play_type_label("Run"),
+            Text(
+                "A run play is when a player carries the football "
+                "and tries to move forward with it. Other offensive "
+                "players help by blocking defenders."
+            ),
+            classes="info-card"
+        )
+    )
+
+    content.append(
+        Div(
+            play_type_label("Pass"),
+            Text(
+                "A pass play is when the quarterback throws the "
+                "football to another player, usually a wide receiver "
+                "or tight end."
+            ),
+            classes="info-card"
+        )
+    )
+
+    content.append(Header("2. What Is a Formation?", level=2))
+
+    content.append(
+        Div(
+            "A formation describes how the offensive players line "
+            "up before the play begins. Different formations can "
+            "help an offense run the ball, pass the ball, or create "
+            "different opportunities.",
+            classes="info-card"
+        )
+    )
+
+    content.append(
+        Text(
+            "Here are some formations you can explore in this website:"
+        )
+    )
+
+    for formation_name in FORMATIONS:
+        content.append(
+            Div(
+                Header(formation_name, level=3),
+                Text(FORMATION_INFO[formation_name]["personnel"]),
+                Button(
+                    "Learn About This Formation",
+                    "formation_details",
+                    [Argument("formation_name", formation_name)]
+                ),
+                classes="info-card"
+            )
+        )
+
+    content.append(Header("3. How to Use This Website", level=2))
+
+    content.append(
+        Div(
+            Header("Create a Play", level=3),
+            Text(
+                "Go to Create Play and enter a play name, choose "
+                "Run or Pass, select a formation, and write a "
+                "description. Then save your play."
+            ),
+            classes="info-card"
+        )
+    )
+
+    content.append(
+        Div(
+            Header("View Your Playbook", level=3),
+            Text(
+                "Your Playbook displays the plays you have created. "
+                "You can search for plays and filter them by type."
+            ),
+            classes="info-card"
+        )
+    )
+
+    content.append(
+        Div(
+            Header("Favorites", level=3),
+            Text(
+                "You can mark plays as favorites to make them easier "
+                "to find later."
+            ),
+            classes="info-card"
+        )
+    )
+
+    content.append(
+        Div(
+            Header("Edit or Remove Plays", level=3),
+            Text(
+                "Open a play to view its details. From there, you "
+                "can edit its information or remove it from your "
+                "playbook."
+            ),
+            classes="info-card"
+        )
+    )
+
+    content.append(
+        Header("Ready to Create Your First Play?", level=2)
+    )
+
+    content.append(
+        Button("Create My First Play", "create_play")
+    )
+
+    return Page(state, content)
+
+
+# ==================================================
 # SITE INFORMATION
 # ==================================================
 
@@ -1306,39 +1417,15 @@ set_site_information(
 
 start_server(
     State(
-        plays=[
-            Play(
-                "Inside Zone",
-                "Run",
-                "Shotgun",
-                "The offensive line blocks inside while "
-                "the running back follows the blocking.",
-                True
-            ),
-
-            Play(
-                "Four Verticals",
-                "Pass",
-                "Shotgun",
-                "The receivers run deep vertical routes "
-                "to stretch the defense."
-            ),
-
-            Play(
-                "Power",
-                "Run",
-                "I-Formation",
-                "The offense uses pulling blockers to "
-                "create space for the running back.",
-                True
-            )
-        ],
-
+        plays=[],
         selected_play_index=-1,
         search_text="",
         play_type_filter="All",
         selected_formation="",
-        status_message="Welcome to your football playbook!"
+        status_message=(
+            "Welcome! Your playbook is empty. "
+            "Create your first play to get started."
+        )
     )
 )
 
